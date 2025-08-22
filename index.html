@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Premier League Live</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #101820;
+      color: #fff;
+      text-align: center;
+    }
+    h1 { color: #50C878; }
+    #matches, #table { margin: 20px auto; width: 80%; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #555; padding: 8px; }
+    th { background: #222; }
+  </style>
+</head>
+<body>
+  <h1>Premier League Live</h1>
+  <div id="matches">
+    <h2>Live Matches</h2>
+    <div id="matchList">Loading...</div>
+  </div>
+  <div id="table">
+    <h2>League Table</h2>
+    <div id="tableData">Loading...</div>
+  </div>
+
+  <script>
+    const API_KEY = "434d9f3d99cf49e1b65840703d137e4d";  
+    const MATCH_URL = "https://api.football-data.org/v4/matches?competitions=PL";
+    const TABLE_URL = "https://api.football-data.org/v4/competitions/PL/standings";
+
+    async function fetchMatches() {
+      let res = await fetch(MATCH_URL, { headers: { "X-Auth-Token": API_KEY } });
+      let data = await res.json();
+      let matches = data.matches.map(m => 
+        `${m.homeTeam.name} ${m.score.fullTime.home ?? 0} - ${m.score.fullTime.away ?? 0} ${m.awayTeam.name}`
+      ).join("<br>");
+      document.getElementById("matchList").innerHTML = matches || "No live matches right now.";
+    }
+
+    async function fetchTable() {
+      let res = await fetch(TABLE_URL, { headers: { "X-Auth-Token": API_KEY } });
+      let data = await res.json();
+      let standings = data.standings[0].table.map(t => 
+        `<tr><td>${t.position}</td><td>${t.team.name}</td><td>${t.playedGames}</td><td>${t.points}</td></tr>`
+      ).join("");
+      document.getElementById("tableData").innerHTML = `<table>
+        <tr><th>Pos</th><th>Team</th><th>Played</th><th>Points</th></tr>${standings}</table>`;
+    }
+
+    function updateData() {
+      fetchMatches();
+      fetchTable();
+    }
+
+    updateData();
+    setInterval(updateData, 30000); // update every 30 seconds
+  </script>
+</body>
+</html>
